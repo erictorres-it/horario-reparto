@@ -646,3 +646,6 @@ tbody td.driver {
         grid-column: span 1;
     }
 }
+/* Aviso del modo demo (GitHub Pages) */
+.demo-banner{background:#fff4c2;color:#3d3300;padding:10px 16px;text-align:center;font-size:14px;border-bottom:1px solid #e8d37a}
+@media print{.demo-banner{display:none}}
