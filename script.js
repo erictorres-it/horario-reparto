@@ -40,9 +40,58 @@ const columns = [
 ];
 
 /***********************
+ *  DEMO MODE (GitHub Pages)
+ *  Sin servidor: los datos de ejemplo se guardan en el navegador.
+ ***********************/
+const DEMO = location.hostname.endsWith('github.io') || new URLSearchParams(location.search).has('demo');
+const DEMO_KEY = 'horario-reparto-demo';
+const DEMO_DATA = [
+    ["Ruta 1", "Conductor A", "07:45", "09:00", "10:15", "11:30", "12:45", "14:15", ""],
+    ["Ruta 2", "Conductor B", "08:00", "09:15*", "10:30*", "11:45*", "12:45", "14:00 / 15:30", ""],
+    ["Ruta 3", "Conductor C", "08:00", "09:30", "10:45", "12:00", "13:15", "14:30", ""],
+    ["Ruta 4", "Conductor D", "08:00**", "09:30", "11:00**", "12:30", "14:15", "--", ""],
+    ["Ruta 5", "Conductor E", "08:15", "09:30", "10:45", "12:00", "13:30", "15:00", ""],
+    ["Ruta 6", "Conductor F", "08:00", "10:00", "12:00", "14:30", "--", "--", ""],
+    ["Ruta 7", "Conductor G / Conductor H", "07:30", "08:45", "10:00", "11:15", "12:30", "13:45 / 15:00", "⚠️ Alternado: 1ª Conductor G, 2ª Conductor H, 3ª Conductor G..."],
+    ["Ruta 8", "Por asignar", "08:30", "10:00", "11:30", "13:00", "--", "--", ""],
+].map(([route, driver, s1, s2, s3, s4, s5, s6, notes], i) => ({
+    id: 'demo-' + (i + 1), route, driver, s1, s2, s3, s4, s5, s6, status: 'pending', notes, deliveryTime: ''
+}));
+
+function demoLoad() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(DEMO_KEY));
+        if (Array.isArray(saved)) return saved;
+    } catch (e) { /* sin almacenamiento: se usan los datos de ejemplo */ }
+    return structuredClone(DEMO_DATA);
+}
+
+function demoSave(rows) {
+    try { localStorage.setItem(DEMO_KEY, JSON.stringify(rows)); } catch (e) { /* ignorar */ }
+}
+
+let demoRows = DEMO ? demoLoad() : [];
+let demoStamp = Date.now();
+
+async function demoApi(endpoint, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    const body = options.body ? JSON.parse(options.body) : null;
+    const id = decodeURIComponent((endpoint.match(/^\/api\/routes\/(.+)$/) || [])[1] || '');
+    if (endpoint === '/api/lastUpdate') return { lastUpdate: demoStamp };
+    if (method === 'GET') return id ? demoRows.find(r => r.id === id) : structuredClone(demoRows);
+    if (method === 'POST') demoRows.push({ ...body, id: 'demo-' + Date.now() });
+    if (method === 'PUT') demoRows = demoRows.map(r => r.id === id ? { ...r, ...body, id } : r);
+    if (method === 'DELETE') demoRows = demoRows.filter(r => r.id !== id);
+    demoStamp = Date.now();
+    demoSave(demoRows);
+    return { ok: true };
+}
+
+/***********************
  *  API FUNCTIONS
  ***********************/
 async function apiRequest(endpoint, options = {}) {
+    if (DEMO) return demoApi(endpoint, options);
     try {
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             headers: {
@@ -553,7 +602,23 @@ document.addEventListener("keydown", (e) => {
 /***********************
  *  INITIALIZATION
  ***********************/
+document.getElementById("resetBtn").addEventListener("click", async () => {
+    if (!DEMO) return toast("ℹ️ Reset solo disponible en la demo");
+    demoRows = structuredClone(DEMO_DATA);
+    demoStamp = Date.now();
+    demoSave(demoRows);
+    await loadDataFromAPI();
+    render();
+    toast("✓ Datos de ejemplo restaurados");
+});
+
 async function init() {
+    if (DEMO) {
+        const banner = document.createElement("div");
+        banner.className = "demo-banner";
+        banner.textContent = "Demo con datos de ejemplo: los cambios se guardan solo en tu navegador. «Reset» restaura los datos.";
+        document.body.prepend(banner);
+    }
     await loadDataFromAPI();
     render();
 
