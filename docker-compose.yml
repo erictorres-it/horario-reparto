@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  horario-reparto:
+    build: .
+    container_name: horario-reparto-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      # Persistir la base de datos fuera del contenedor
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  data:
+    driver: local

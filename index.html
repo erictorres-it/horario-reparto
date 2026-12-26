@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Horario de Reparto - Pro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header>
+    <h1>
+      Horario de Reparto
+      <span class="pill">Pro</span>
+      <span class="pill beta">v2.7</span>
+    </h1>
+    <div class="meta">
+      <span>🕐 Hora actual: <strong id="nowText">--:--</strong></span>
+      <span>📊 Filas visibles: <strong id="countText">0</strong></span>
+      <span>🧩 Formato salidas: <strong class="tag">chips iguales en S1..S6</strong></span>
+      <span class="muted">✏️ Doble click en chip = edita esa hora | Doble click en celda = edita todo</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="toolbar">
+      <div class="field">
+        <label for="q">🔍 Buscar</label>
+        <input id="q" type="text" placeholder="Ruta, conductor, hora, notas...">
+      </div>
+
+      <div class="field">
+        <label for="driverFilter">👤 Conductor</label>
+        <select id="driverFilter">
+          <option value="ALL">Todos</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="routeFilter">🚚 Ruta</label>
+        <select id="routeFilter">
+          <option value="ALL">Todas</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="statusFilter">📦 Estado</label>
+        <select id="statusFilter">
+          <option value="ALL">Todos</option>
+          <option value="pending">Pendiente</option>
+          <option value="completed">Completado</option>
+          <option value="delayed">Retrasado</option>
+          <option value="cancelled">Cancelado</option>
+        </select>
+      </div>
+
+      <div class="btns">
+        <button class="primary" id="addRowBtn">+ Ruta</button>
+        <button id="exportBtn">CSV</button>
+        <button id="printBtn">Imprimir</button>
+        <button class="danger" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-key="route">Ruta <span class="sort" id="s_route"></span></th>
+              <th data-key="driver">Conductor <span class="sort" id="s_driver"></span></th>
+              <th data-key="s1">Salida 1 <span class="sort" id="s_s1"></span></th>
+              <th data-key="s2">Salida 2 <span class="sort" id="s_s2"></span></th>
+              <th data-key="s3">Salida 3 <span class="sort" id="s_s3"></span></th>
+              <th data-key="s4">Salida 4 <span class="sort" id="s_s4"></span></th>
+              <th data-key="s5">Salida 5 <span class="sort" id="s_s5"></span></th>
+              <th data-key="s6">Salida 6 <span class="sort" id="s_s6"></span></th>
+              <th data-key="status">Estado <span class="sort" id="s_status"></span></th>
+              <th data-key="notes">Notas</th>
+              <th data-key="_actions">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="footnotes">
+        <div><span class="dot">*</span><strong>Ruta 2</strong>: 09:15, 10:30 y 11:45 incluyen al <strong>Cliente A</strong> y al
+          <strong>Cliente B</strong>.
+        </div>
+        <div style="margin-top:8px;"><span class="dot">**</span><strong>Ruta 4</strong>: 08:00 y 11:00 corresponden al
+          <strong>Cliente C</strong>.
+        </div>
+        <div style="margin-top:8px;"><span class="dot">***</span><strong>Ruta 7</strong>: Salidas alternadas entre Conductor G y Conductor H.</div>
+        <div style="margin-top:8px;" class="muted">Todos los nombres y horarios son datos de ejemplo.</div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="modal" id="deliveryModal">
+      <div class="modal-content">
+        <div class="modal-header">📦 Registrar Estado</div>
+        <div class="modal-field">
+          <label>Ruta</label>
+          <input type="text" id="modalRoute" readonly>
+        </div>
+        <div class="modal-field">
+          <label>Estado</label>
+          <select id="modalStatus">
+            <option value="pending">Pendiente</option>
+            <option value="completed">Completado</option>
+            <option value="delayed">Retrasado</option>
+            <option value="cancelled">Cancelado</option>
+          </select>
+        </div>
+        <div class="modal-field">
+          <label>Hora real (opcional)</label>
+          <input type="time" id="modalTime">
+        </div>
+        <div class="modal-field">
+          <label>Notas adicionales</label>
+          <textarea id="modalNotes" placeholder="Ej: Cliente ausente, reprogramar..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button id="modalCancel">Cancelar</button>
+          <button class="primary" id="modalSave">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <p>Desarrollado por <strong>Eric Torres</strong></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
